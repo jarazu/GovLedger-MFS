@@ -2,7 +2,7 @@
 \label{chap:methodology}
 
 \section{Overview}
-This chapter discusses the methodology adopted in designing GovLedger-MFS. To build an architecture that preserves backward compatibility with existing mobile payment channels while reducing single-institution ledger vulnerabilities, the methodology proceeds in four structured stages: (1) analyzing the individual operational workflows of How a Blockchain Transaction Works and How Existing MFS Transaction Works, (2) conducting a direct step-by-step comparison between the two paradigms, (3) combining blockchain technology onto MFS infrastructure to establish the layered system architecture, end-to-end Blockchain-Integrated MFS workflow, Execute-Order-Validate execution mapping, and lightweight Merkle proof verification, and (4) calibrating a PaySim-based real-time transaction dataset streamer with persistent SQLite WAL World-State execution.
+This chapter discusses the methodology adopted in designing GovLedger-MFS. To build an architecture that preserves backward compatibility with existing mobile payment channels while reducing single-institution ledger vulnerabilities, the methodology proceeds in four structured stages: (1) analyzing the individual operational workflows of How a Blockchain Transaction Works and How Existing MFS Transaction Works, (2) conducting a direct step-by-step comparison between the two paradigms, (3) combining blockchain technology onto MFS infrastructure to establish the end-to-end Blockchain-Integrated MFS workflow, layered system architecture, Execute-Order-Validate execution mapping, and lightweight Merkle proof verification, and (4) calibrating a PaySim-based real-time transaction dataset streamer with persistent SQLite WAL World-State execution.
 
 \section{Individual Operational Workflows}
 
@@ -24,7 +24,7 @@ A blockchain network works on a decentralized system, with no central entity to 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{images/fig_3_1_blockchain_workflow.pdf}
-\caption{How a Blockchain Transaction Works (10-Step Lifecycle Flowchart).}
+\caption{How a Blockchain Transaction Works.}
 \label{fig:blockchain_workflow}
 \end{figure}
 
@@ -46,7 +46,7 @@ Unlike distributed ledgers, the current Mobile Financial Services in Bangladesh,
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{images/fig_3_2_existing_mfs_workflow.pdf}
-\caption{How Existing MFS Transaction Works (10-Step Flowchart).}
+\caption{How Existing MFS Transaction Works.}
 \label{fig:existing_mfs_workflow}
 \end{figure}
 
@@ -75,6 +75,21 @@ Regulatory Audit & Public/node ledger inspection without central bank role. & De
 
 \section{Combining Blockchain on MFS: How Blockchain-Integrated MFS Works}
 
+\subsection{End-to-End Integrated Transaction Lifecycle and Execute-Order-Validate Mapping}
+GovLedger-MFS merges both pipelines into a single 10-step workflow (Figure~\ref{fig:integrated_workflow}) to provide the best of both worlds for accessibility of existing MFS and the cryptographic immutability and real-time auditability of blockchain. This pipeline directly corresponds to the three-phase Execute-Order-Validate paradigm of Hyperledger Fabric~\cite{ref1} without the sequential bottleneck of previous Order-Execute blockchains:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{During Phase I --- Execution \& Endorsement (Steps 1--5):} The USSD HSM Bridge Gateway or Mobile App signs the transaction payload with an ECDSA private key during Step 1 (MFS Request \& Key Sign). Existing MFS middleware validates PIN, KYC and daily limits in Step 2 (MFS Gateway \& Pre-Check). In Step 3 (Broadcast to Consortium), the proposal is made to the endorsing peers (bKash, Rocket, Nagad, Commercial Bank and Bangladesh Bank). During Step 4 (Smart Contract Verification) and Step 5 (Valid \& Compliant?), chaincode simulates the transfer against the current World State and creates cryptographically signed read-write set endorsements.
+    \item \textbf{Phase II --- Consensus \& Ordering (Steps 6--8):} In Step 6 (Consortium Consensus), Ordering Service Nodes (OSNs) execute Byzantine fault-tolerant consensus (IBFT 2.0 / Raft) to create a deterministic total order on the endorsed transactions~\cite{ref1,ref4,ref7}. In Step 7 (Cryptographic Block Link), the validated batch is converted into a binary Merkle tree, which is sealed by Bangladesh Bank and linked to the previous block using SHA-256. Step 8 (Consensus Achieved?) provides for atomic batch confirmation, without partial corruption of the balances.
+    \item \textbf{Phase III --- Validation, Commit \& Real-Time Audit (Steps 9--10):} In Step 9 (Immutable Ledger \& Receipt), all consortium peers validate endorsement policies and read-write version dependencies using a chaincode called Validation System Chaincode (VSCC), append the block to their local ledgers and return a tamper-evident Merkle Receipt to the user~\cite{ref1,ref6}. Bangladesh Bank's Supervisory Validator node checks the settled transaction in real time in Step 10 (Real-Time BB Audit).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{images/fig_3_3_integrated_workflow.pdf}
+\caption{How Blockchain-Integrated MFS Works.}
+\label{fig:integrated_workflow}
+\end{figure}
+
 \subsection{Three-Layer Hybrid System Architecture}
 Figure~\ref{fig:layered_arch} illustrates the complete structural deployment of GovLedger-MFS, mapping how the existing MFS functional flow and blockchain functional flow merge into a three-layer hybrid decentralization architecture~\cite{ref11}:
 \begin{itemize}[leftmargin=1.5em]
@@ -86,7 +101,7 @@ Figure~\ref{fig:layered_arch} illustrates the complete structural deployment of 
 \begin{figure}[!htbp]
 \centering
 \includegraphics[width=0.98\textwidth]{images/fig_3_4_layered_architecture.pdf}
-\caption{Integrated Blockchain-Enabled MFS Layered Architecture (GovLedger-MFS).}
+\caption{Integrated Blockchain-Enabled MFS Layered Architecture.}
 \label{fig:layered_arch}
 \end{figure}
 
@@ -106,21 +121,6 @@ Client \& Telecom Interface & Retail Users, Agents, Merchants & Mobile App \& US
 \end{tabularx}
 \label{tab:node_taxonomy}
 \end{table}
-
-\subsection{End-to-End Integrated Transaction Lifecycle and Execute-Order-Validate Mapping}
-GovLedger-MFS merges both pipelines into a single 10-step workflow (Figure~\ref{fig:integrated_workflow}) to provide the best of both worlds for accessibility of existing MFS and the cryptographic immutability and real-time auditability of blockchain. This pipeline directly corresponds to the three-phase Execute-Order-Validate paradigm of Hyperledger Fabric~\cite{ref1} without the sequential bottleneck of previous Order-Execute blockchains:
-\begin{itemize}[leftmargin=1.5em]
-    \item \textbf{During Phase I --- Execution \& Endorsement (Steps 1--5):} The USSD HSM Bridge Gateway or Mobile App signs the transaction payload with an ECDSA private key during Step 1 (MFS Request \& Key Sign). Existing MFS middleware validates PIN, KYC and daily limits in Step 2 (MFS Gateway \& Pre-Check). In Step 3 (Broadcast to Consortium), the proposal is made to the endorsing peers (bKash, Rocket, Nagad, Commercial Bank and Bangladesh Bank). During Step 4 (Smart Contract Verification) and Step 5 (Valid \& Compliant?), chaincode simulates the transfer against the current World State and creates cryptographically signed read-write set endorsements.
-    \item \textbf{Phase II --- Consensus \& Ordering (Steps 6--8):} In Step 6 (Consortium Consensus), Ordering Service Nodes (OSNs) execute Byzantine fault-tolerant consensus (IBFT 2.0 / Raft) to create a deterministic total order on the endorsed transactions~\cite{ref1,ref4,ref7}. In Step 7 (Cryptographic Block Link), the validated batch is converted into a binary Merkle tree, which is sealed by Bangladesh Bank and linked to the previous block using SHA-256. Step 8 (Consensus Achieved?) provides for atomic batch confirmation, without partial corruption of the balances.
-    \item \textbf{Phase III --- Validation, Commit \& Real-Time Audit (Steps 9--10):} In Step 9 (Immutable Ledger \& Receipt), all consortium peers validate endorsement policies and read-write version dependencies using a chaincode called Validation System Chaincode (VSCC), append the block to their local ledgers and return a tamper-evident Merkle Receipt to the user~\cite{ref1,ref6}. Bangladesh Bank's Supervisory Validator node checks the settled transaction in real time in Step 10 (Real-Time BB Audit).
-\end{itemize}
-
-\begin{figure}[!htbp]
-\centering
-\includegraphics[width=0.98\textwidth]{images/fig_3_3_integrated_workflow.pdf}
-\caption{How Blockchain-Integrated MFS Works (GovLedger-MFS 10-Step Flowchart).}
-\label{fig:integrated_workflow}
-\end{figure}
 
 \subsection{Cryptographic Protocol, Endorsement Policy, and Lightweight Merkle Verification}
 All transaction payloads are signed with ECDSA on the NIST P-256 curve (Equation~\ref{eq:tx_payload}), with hash-linked blocks being validated by the signature of Bangladesh Bank's validator~\cite{ref1,ref5} using SHA-256 (Equation~\ref{eq:block_hash}) under the consortium endorsement policy in Equation~\ref{eq:endorsement_policy}:
