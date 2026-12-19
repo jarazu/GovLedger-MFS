@@ -1,0 +1,65 @@
+\chapter{Introduction}
+\label{chap:intro}
+
+\section{Overview}
+Mobile Financial Services (MFS) is an innovative domain in FinTech that provides easily accessible retail digital payments, peer-to-peer remittances and merchant settlements through mobile networks. Smartphones and USSD-enabled feature phones provide a ubiquitous platform for financial inclusion across Bangladesh. In this work, existing centralized MFS functional workflows are analyzed, the operational properties of the existing centralized and distributed blockchain transactions are compared, and a new architecture for MFS is designed which integrates blockchain technology with real-time regulatory monitoring---GovLedger-MFS.
+
+This chapter presents the study on blockchain based Mobile Financial Services. It gives background information, motivation, problem statement, limitations of existing studies, research objectives, contributions, and overall organization of the thesis.
+
+\section{Background of the Study}
+Mobile Financial Services is one of the most popular financial platforms in Bangladesh. Daily retail transactions, payments for utilities, salary payment, and inward remittances are made by tens of millions of users through platforms like bKash, Rocket, and Nagad~\cite{ref3}. Although there is a great deal of adoption, most current MFS platforms are using separate Relational Database Management Systems (RDBMS) for a single institution.
+
+The current central operational pipeline setup involves a transaction going through a telecom gateway to authenticate with a PIN/OTP, update an isolated central MFS RDBMS, and report to Bangladesh Bank asynchronously using End-of-Day (EoD) settlement files, if it is initiated via USSD or a mobile app, as shown in Equation~\ref{eq:legacy_pipeline}:
+\begin{equation}
+\begin{aligned}
+\text{User (USSD/App)} &\longrightarrow \text{Telecom Gateway \& PIN/OTP} \\
+&\longrightarrow \text{Isolated MFS Central RDBMS} \longrightarrow \text{Delayed EoD Report}
+\end{aligned}
+\label{eq:legacy_pipeline}
+\end{equation}
+
+\section{Motivation}
+Ensuring the reliability and audit transparency of the transactions in national MFS ecosystems is difficult due to the fact that the control of the ledger is centralized in the private operator databases. Lost/disputed transactions can occur when the funds are debited from a sender's account during periods of network congestion or telecom gateway timeouts without a corresponding confirmation transaction being received by the customer. As mentioned in the financial blockchain literature recently, legacy central intermediaries add to reconciliation burden, and introduce a single point of failure~\cite{ref10,ref12}.
+
+The regulatory visibility gap is another key motivation. Nowadays, Bangladesh Bank only makes use of batch reports on the end-of-day, instead of real-time cryptographic validation. Another way is using an enterprise consortium blockchain like Hyperledger Fabric, which splits the responsibility of ledger consensus across authenticated institutions, without depending on volatile cryptocurrencies~\cite{ref1,ref8}. In addition, central banks around the world are exploring hybrid distributed ledger models for the modernization of national retail payment rails and preparation for Central Bank Digital Currencies (CBDCs)~\cite{ref11}. These factors are the motivation for the design and evaluation of GovLedger-MFS.
+
+\section{Problem Statement}
+High frequency retail transactions are processed in isolated relational databases in centralized MFS architectures. But having a single institution hold the custody of the ledger does have some structural problems, such as silent transaction drops during gateway timeouts, potential insider database mutation, delayed regulatory auditing, and weak evidentiary proof for end-users. Simultaneously, the cost of and disruptions from a wholesale replacement of legacy MFS systems are too high~\cite{ref12}. Thus, a non-disruptive hybrid blockchain design that integrates seamlessly under the existing MFS gateways while enforcing real-time central bank oversight is needed.
+
+\section{Limitation of the Existing Work}
+The current MFS and public blockchain approach has the following drawbacks:
+\begin{itemize}[leftmargin=1.5em]
+    \item In centralized RDBMS designs, data is stored at a single institution which means there is a chance of admin failure and silent transaction loss when there is a timeout issue with the network.
+    \item End-users are only sent a plain text message with centralized Transaction IDs (TrxID) that do not include cryptographic non-repudiation in formal financial disputes.
+    \item The process of regulatory supervision is also asynchronous (End-of-Day batch reporting), and real-time AML/KYC/CFT enforcement cannot be automated at the consensus layer~\cite{ref12}.
+    \item Low throughput (3--30 TPS), high energy cost, and public disclosure of transaction balances are all problems with public permissionless blockchains (like Bitcoin and public Ethereum), so they are not suitable for national retail payments~\cite{ref2,ref5,ref9}.
+\end{itemize}
+
+\section{Objectives}
+The objectives of this project are:
+\begin{enumerate}[leftmargin=1.5em]
+    \item To analyze the operational process of each step of both the blockchain transaction processing and the existing MFS systems of Bangladesh, step-wise.
+    \item To carry out a structured comparison between the stand-alone blockchain mechanisms and centralized MFS operations to find synergies for integration.
+    \item To integrate blockchain technology onto MFS infrastructure by designing GovLedger-MFS: the three-layer hybrid architecture, modeled based on Execute-Order-Validate paradigm and assessing its cryptographic latency, real-time dataset streaming throughput, and AML enforcement performance.
+\end{enumerate}
+
+\section{Contribution}
+\begin{itemize}[leftmargin=1.5em]
+    \item Offers a detailed 10-step breakdown of how the blockchain transactions can be performed, as well as how the existing MFS operations can be carried out.
+    \item Develops a structured comparison matrix of the properties of centralized MFS and blockchain, with respect to ledger custody, authorization, consensus, visibility of the regulations, and user proof.
+    \item Incorporates a USSD HSM Bridge Gateway in addition to smartphone APIs and integrates blockchain consensus onto the existing MFS gateways in GovLedger-MFS in order to continue supporting feature-phone users even as they do not download full blockchain ledgers~\cite{ref8,ref9}.
+    \item Uses a Hyperledger Fabric smart contract specification to verify the ECDSA signature, validate KYC and set daily regulatory transaction limits ($L_{max} = \text{BDT } 50{,}000$).
+    \item Measures and plots cryptographic overhead and throughput scalability of progressive transaction batch workloads ($N = 100$ to $2{,}500$) and compares results to published literature baselines~\cite{ref1,ref9}.
+    \item Implements a live FastAPI/WebSocket streaming prototype and supervisory audit dashboard using a Bangladesh-calibrated PaySim mobile money dataset~\cite{ref13} backed by persistent SQLite WAL World-State storage and interactive Merkle tamper verification.
+\end{itemize}
+
+\section{Project Outline}
+The rest of this project report is presented in five chapters. Chapter~1 is an introduction to the study, which includes background, motivation, problem statement, limitations of existing work, objectives, contributions, and overall project outline.
+
+Chapter~2 presents the literature review of blockchain-based financial systems, architectural taxonomies, consensus mechanisms, and MFS regulatory frameworks. It talks about associated studies, shows how public, consortium and private models compare, and concludes by identifying the research gap.
+
+The methodology adopted in this study is described in Chapter~3. It starts by studying How Blockchain Works (Figure~\ref{fig:blockchain_workflow}), How Existing MFS Works (Figure~\ref{fig:existing_mfs_workflow}) individually, then systematically compares both (Table~\ref{tab:op_comparison}), and finally applies blockchain technology to MFS infrastructure with layered system architecture (Figure~\ref{fig:layered_arch}), integrated workflow (Figure~\ref{fig:integrated_workflow}), Execute-Order-Validate mapping, Merkle proof specification, and real-time PaySim dataset replay integration.
+
+The experimental results and discussion are given in Chapter~4. It analyzes the cryptographic latency, block sealing time, throughput (TPS), baseline comparisons against published literature, real-time dataset replay benchmarks with AML/solvency rejections, live supervisory dashboard verification, and STRIDE security verification of GovLedger-MFS.
+
+Chapter~5 concludes the study by summarizing the main findings and discussing the limitations of the current prototype, followed by a strategic roadmap for Digital Taka (CBDC) integration, Smart NID Decentralized Identifiers, and zero-knowledge range proofs.

@@ -1,0 +1,18 @@
+\chapter{Conclusion}
+\label{chap:conclusion}
+
+\section{Conclusion}
+This study investigated a blockchain architecture---GovLedger-MFS---for Mobile Financial Services in Bangladesh. By analyzing How Blockchain Works and How Existing MFS Works individually, comparing their architectural properties, and combining blockchain consensus onto MFS infrastructure via the Execute-Order-Validate paradigm~\cite{ref1}, the study established a three-layer hybrid framework connecting Mobile Apps and USSD HSM Bridge Gateways to a consortium of bKash, Rocket, Nagad, Commercial Banks, and Bangladesh Bank Supervisory Validator Nodes.
+
+The experimental results show that GovLedger-MFS has sub-millisecond cryptographic signing and verification latency (0.1978--0.2519~ms in in-memory simulation and 0.1654--0.2831~ms in real-time PaySim execution), and can maintain high throughput of 3,616--4,524~TPS in pure cryptographic batches and 1,693--3,037~TPS with full SQLite WAL World-State persistence and smart contract AML/limit enforcement on real-structured PaySim transaction streams~\cite{ref13}. By mandating dual institutional endorsement, preserving commercial bank participation to avoid deposit disintermediation~\cite{ref11}, and issuing verifiable Merkle Receipts to end-users, the framework reduces single points of failure, prevents unilateral database tampering, and enables real-time central bank oversight.
+
+\section{Limitations}
+While the implemented prototype upgrades the evaluation from static synthetic batches to real-time PaySim dataset replay with persistent World-State storage, real-time AML/limit rejections, and an interactive supervisory WebSocket dashboard, the deployment runs on a single-machine local multi-process environment rather than a multi-datacenter wide-area production cluster. Wide-area network (WAN) propagation delays over telecom fiber links and throughput of hardware HSM cryptographic offloading under peak national festival loads (such as Eid disbursements) demand physical multi-datacenter testing as indicated in enterprise blockchain benchmarks~\cite{ref1,ref9}. Inter-operator liquidity settlement with existing bank Trust Cum Settlement Accounts (TCSA) and live production operator APIs (restricted under Bangladesh Bank data secrecy policies) were also modeled using PaySim-calibrated streams rather than connected directly to live core banking gateways.
+
+\section{Future Work}
+In view of the reports of global central bank digital currency pilots, and privacy research~\cite{ref8,ref11} done so far, the future work of GovLedger-MFS will be targeted in three directions:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{Sovereign Digital Taka (CBDC) Backbone:} Inspired by hybrid two-tier CBDC architectures such as China's e-CNY and Sweden's e-Krona~\cite{ref11}, GovLedger-MFS can serve as the retail distribution and inter-operator settlement backbone for a sovereign Digital Taka issued by Bangladesh Bank, as well as cross-border remittance corridors analogous to BIS Project mBridge~\cite{ref11}.
+    \item \textbf{Decentralized Identity (DID) \& Smart NID Integration:} Allowing self-sovereign, fraud-resistant KYC onboarding through a direct link between Bangladesh's national biometric Smart NID registry and on-chain public keys using Decentralized Identifiers (DID)~\cite{ref8}.
+    \item \textbf{Zero-Knowledge Range Proofs (ZK-SNARKs):} Add zero-knowledge proofs~\cite{ref5,ref11} to allow the validators running on the supervisory nodes to be able to daily check whether the transaction amount has breached the AML/KYC limits without revealing the full amount of money in the customer's wallet to competing MFS operators.
+\end{enumerate}

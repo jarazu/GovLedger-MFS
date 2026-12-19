@@ -1,0 +1,89 @@
+\chapter{Literature Review}
+\label{chap:lit_review}
+
+\section{Overview}
+Centralized relational database cores and Distributed Ledger Technology (DLT) are the fields of research for secure digital payment infrastructures. In its historical development, from Blockchain 1.0 cryptocurrency record-keeping systems (Bitcoin) to Blockchain 2.0 programmable smart contract systems (Ethereum) and Blockchain 3.0 scalable enterprise consortium systems~\cite{ref8}, blockchain technology has come to represent a ``modularized blockchain infrastructure for regulated financial systems''. The main literature sources of blockchain architecture, consensus protocols, hybrid decentralization models and problems with financial transactions are summarized, to provide the theoretical underpinning for the GovLedger-MFS.
+
+\section{Related Work}
+Bitcoin was created by Nakamoto~\cite{ref2} as a peer-to-peer electronic cash system based on Proof-of-Work (PoW) consensus and cryptographic hash chaining. Public PoW networks resolve the problem of double spending without the need for a central intermediary, but they impose very strict scalability restrictions ($\sim$3--7 TPS), 10-minute block times, and high energy consumption, making them unfeasible for high-frequency retail MFS payments~\cite{ref5,ref9}.
+
+Zheng et al.~\cite{ref5} gave a detailed description of the architectural aspects of blockchain block structures (Merkle tree root hash, timestamp, nonce, parent block hash), ECDSA digital signatures and consensus algorithms. They then categorized blockchain systems as Public, Consortium and Private blockchains, showcasing that consortium blockchains provide high efficiency, limited read access and partial decentralization that is ideal for multi-institutional financial networks.
+
+Castro and Liskov~\cite{ref4} introduced Practical Byzantine Fault Tolerance (PBFT) that allows distributed state machines to agree on a state in a deterministic way with instant finality, provided that less than $1/3$ of the validator nodes are faulty. Ongaro and Ousterhout~\cite{ref7} were able to create Raft, a crash fault-tolerant leader election and deterministic log-replication system for enterprise ordering services.
+
+Androulaki et al.~\cite{ref1} present Hyperledger Fabric, a modular operating system for permissioned blockchains that avoids the sequential Order-Execute paradigm by proposing a new Execute-Order-Validate paradigm. Fabric introduces general purpose languages like Go, Java, Node.js, pluggable consensus, Membership Service Providers (MSP) and has a throughput greater than 3,500 TPS with sub-second latency, by separating the simulation of smart contracts (endorsement) from atomic broadcast ordering and deterministic validation.
+
+Merkle~\cite{ref6} invented cryptographic Merkle trees which enabled lightweight mobile clients to determine if a certain transaction was contained within a block header without downloading the full length of the ledger~\cite{ref8,ref9} by using an authentication path of length $O(\log_2 n)$. Habib et al.~\cite{ref9} also examined blockchain transaction formats, hardware cryptographic acceleration (PKI/ECDSA offloading) and platform trade-offs of Bitcoin ($\sim$3 TPS), Ethereum ($\sim$12 s block time), and Hyperledger Fabric ($>$10,000 TPS configurable).
+
+Singh~\cite{ref8} explored the Blockchain Scalability Trilemma (decentralization, security, and scalability), as well as the challenges of integrating legacy systems with blockchain, with a focus on hybrid systems that integrate existing databases with enterprise ledgers. Karava~\cite{ref11} presented a study on hybrid decentralization models and Central Bank Digital Currencies (CBDCs), revealing that a hybrid approach of central governance and decentralized implementation retains monetary control, prevents commercial bank disintermediation, and allows AML/KYC compliance through privacy-preserving cryptography.
+
+According to~\cite{ref12} in a systematic literature review on blockchain in financial transactions, the barriers of regulatory uncertainty, the conflict between pseudonymity and AML/CFT regulations, legacy replacement costs, and technical complexity were identified as critical barriers to adoption. Bangladesh Bank~\cite{ref3} introduced the regulatory rules for Mobile Financial Services (MFS), implementing 1:1 physical reserve backing in the Trust Cum Settlement Accounts (TCSA), KYC verification, and daily transaction limits, which are all encoded directly into the deterministic smart contracts found in GovLedger-MFS. For realistic transaction stream evaluation without exposing confidential customer PII, Lopez-Rojas et al.~\cite{ref13} developed PaySim, an agent-based mobile money simulator grounded in anonymized operator transaction logs.
+
+\section{Comparison with Related Work and Blockchain Taxonomy}
+The choice of the right blockchain topology is important for the national payment infrastructure. As noted by Zheng et al.~\cite{ref5} and Karava~\cite{ref11}, fully decentralized public networks offer none of the benefits of throughput or privacy, while single-organization private ledgers simply suffer from the same centralized database vulnerabilities. A consortium model with co-governance (by Bangladesh Bank, MFS operators and commercial banks) provides deterministic consensus and high throughput, while maintaining the regulatory control. The reviewed studies were summarized in Table~\ref{tab:lit_studies}, the three blockchain taxonomies compared in Table~\ref{tab:taxonomy}, and the existing centralized MFS compared with blockchain technology in Table~\ref{tab:arch_compare}.
+
+\begin{table}[htbp]
+\centering
+\caption{Contributions and Limitations of Reviewed Studies}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}XX@{}}
+\toprule
+\textbf{Author(s)} & \textbf{Contribution} & \textbf{Limitation} \\
+\midrule
+Nakamoto~\cite{ref2} & Introduced decentralized hash-linked ledger and PoW consensus. & Low throughput ($\sim$7 TPS) and public exposure unsuitable for retail MFS. \\
+Zheng et al.~\cite{ref5} & Formalized blockchain taxonomy (Public/Consortium/Private) \& consensus. & Architectural survey without domain-specific MFS gateway integration. \\
+Castro \& Liskov~\cite{ref4} & Formulated Practical Byzantine Fault Tolerance (PBFT). & Requires known validator set; communication scales quadratically. \\
+Ongaro \& Ousterhout~\cite{ref7} & Designed Raft crash-fault-tolerant ordering consensus. & Assumes non-Byzantine crash faults among authenticated nodes. \\
+Androulaki et al.~\cite{ref1} & Developed Hyperledger Fabric Execute-Order-Validate architecture. & Requires custom USSD-to-blockchain bridge for feature-phone MFS. \\
+Merkle~\cite{ref6} & Introduced cryptographic Merkle tree inclusion proofs. & Requires consensus ledger infrastructure to anchor root hashes. \\
+Habib et al.~\cite{ref9} & Analyzed platform throughput benchmarks \& PKI hardware offloading. & Focused on cloud integration rather than national MFS regulation. \\
+Singh~\cite{ref8} & Analyzed Scalability Trilemma \& lightweight mobile Merkle proofs. & Broad technological review without empirical MFS chaincode evaluation. \\
+Karava~\cite{ref11} & Evaluated hybrid decentralization models, CBDCs \& bank disintermediation. & Macroeconomic and policy analysis without prototype benchmarking. \\
+Bangladesh Bank~\cite{ref3} & Defined MFS regulatory guidelines, TCSA, and KYC limits. & Relies on asynchronous End-of-Day batch reporting by operators. \\
+Lopez-Rojas et al.~\cite{ref13} & Introduced PaySim mobile money dataset schema for payment/fraud simulation. & Models transfer/cash-out flows without distributed consortium consensus. \\
+\bottomrule
+\end{tabularx}
+\label{tab:lit_studies}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Taxonomy of Blockchain Architectures for Financial Systems (Adapted from~\cite{ref5,ref11})}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}p{3.4cm}p{4.3cm}X@{}}
+\toprule
+\textbf{Architectural Property} & \textbf{Public Blockchain} & \textbf{Consortium Blockchain (GovLedger-MFS)} & \textbf{Private Blockchain} \\
+\midrule
+Consensus Determination & All open miners/validators (PoW/PoS). & Selected institutional nodes (MFS + Banks + Central Bank). & Single controlling organization. \\
+Read \& Audit Permission & Publicly visible to anyone. & Restricted to consortium members \& regulator. & Restricted to internal organization. \\
+Immutability \& Trust & High cryptographic immutability. & Multi-institutional BFT immutability with BB seal. & Vulnerable to single-admin tampering. \\
+Throughput \& Efficiency & Low (3--30 TPS); high latency. & High ($>$3,500 TPS); sub-second finality. & High, but lacks external trust. \\
+Regulatory Suitability & Poor (pseudonymous; hard AML/KYC). & Optimal (native KYC, MSP identity \& live audit). & Weak external regulatory auditability. \\
+\bottomrule
+\end{tabularx}
+\label{tab:taxonomy}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Architectural Comparison Between Centralized MFS and Blockchain Technology}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.7cm}p{3.7cm}p{3.7cm}X@{}}
+\toprule
+\textbf{Evaluation Dimension} & \textbf{Existing Centralized MFS} & \textbf{Blockchain Technology} & \textbf{Integration Synergy in GovLedger-MFS} \\
+\midrule
+Ledger Topology & Isolated, single-institution RDBMS. & Distributed append-only ledger replicated across nodes. & Shared consortium ledger across MFS, banks \& regulator. \\
+Authorization & PIN/OTP validated solely by MFS server. & Asymmetric ECDSA private-key signature. & Dual PIN/OTP + HSM/App ECDSA digital signing. \\
+Consensus \& Finality & Internal ACID lock; prone to timeout drops. & Multi-node consensus (PBFT/IBFT/Raft). & Deterministic consensus requiring MFS + BB endorsement. \\
+Regulatory Oversight & Asynchronous End-of-Day (EoD) batch reports. & Transparent on-chain block validation. & Real-time supervisory audit with BB validator seal. \\
+User Proof & Plain-text SMS with centralized TrxID. & Cryptographic hash \& Merkle inclusion proof. & Tamper-proof Merkle Receipt returned to user. \\
+\bottomrule
+\end{tabularx}
+\label{tab:arch_compare}
+\end{table}
+
+\section{Research Gap}
+The literature reviewed shows that there is a critical gap in the national architecture of MFS: on the one hand, existing deployments use only isolated corporate databases with post-facto regulatory reporting~\cite{ref3} while on the other, there are generic blockchain architectures with no USSD-to-blockchain bridging and no central bank block sealing for feature-phone users~\cite{ref1,ref8,ref12}. GovLedger-MFS fills this void with a combination of available MFS client and middleware interfaces and an Execute-Order-Validate consortium blockchain validated against real-time mobile money dataset streams.

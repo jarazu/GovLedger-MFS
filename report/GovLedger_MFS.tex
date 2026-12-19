@@ -1,0 +1,122 @@
+\documentclass[reqno,12pt,oneside]{report}
+
+\usepackage{rac}
+\usepackage[intlimits]{amsmath}
+\usepackage{amsxtra}
+\usepackage{amsthm}
+\usepackage{amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{rotating}
+\usepackage{pdflscape}
+\usepackage{xcolor}
+\usepackage{xspace}
+\usepackage{mdframed}
+\usepackage{multirow}
+\usepackage{verbatim}
+\usepackage{cite}
+\usepackage{acronym}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{tabularx}
+\usepackage{indentfirst}
+\usepackage{enumitem}
+\usepackage{setspace}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[hyphens]{url}
+\usepackage[hidelinks]{hyperref}
+
+\onehalfspacing
+\setlength{\emergencystretch}{3em}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\predisplaypenalty=10000
+
+\makeatletter
+\def\cleardoublepage{\clearpage\if@twoside \ifodd\c@page\else
+\hbox{}
+\thispagestyle{empty}
+\newpage
+\if@twocolumn\hbox{}\newpage\fi\fi\fi}
+\makeatother
+
+\begin{document}
+
+% Title Page (IIT JU format)
+\titlepage{GovLedger-MFS: A Blockchain Architecture for Mobile Financial Services with Real-Time Regulatory Oversight}{253050}{Professional Masters in Information Technology}{Information Technology}{December 2026}{Md. Fazlul Karim Patwary \\ Professor, IIT, JU}
+
+% Initialize Roman-numeral front sections
+\initializefrontsections
+
+\makeatletter
+\if@twoside \setcounter{page}{4} \else \setcounter{page}{1} \fi
+\makeatother
+
+% Declaration
+\startdeclarationpage
+\input{FrontMatter/declaration}
+\label{declaration}
+
+% Certificate & Board of Examiners (same page)
+\startcertificatepage
+\input{FrontMatter/certificate}
+\label{Certificate}
+
+% Acknowledgements
+\startacknowledgementspage
+\input{FrontMatter/Acknowledgements}
+\label{Acknowledgements}
+
+% Abstract
+\startabstractpage
+\input{Abstract/Abstract}
+\label{Abstract}
+
+% List of Abbreviations
+\listofabbreviations
+\hbox{ }
+\twoinmar
+\begin{center}
+{\large\bf LIST OF ABBREVIATIONS}
+\end{center}
+\vspace{0.2in}
+\begin{singlespace}
+\small
+\input{abbr}
+\normalsize
+\end{singlespace}
+
+% List of Notations
+\listofnotations
+\hbox{ }
+\twoinmar
+\begin{center}
+{\large\bf LIST OF NOTATIONS}
+\end{center}
+\vspace{0.2in}
+\begin{singlespace}
+\small
+\input{FrontMatter/notations}
+\normalsize
+\end{singlespace}
+
+% Lists & Table of Contents
+\listoffigures
+\listoftables
+\tableofcontents
+
+% Chapters
+\startthechapters
+
+\input{Chap1/Chapter1}
+\input{Chap2/Chapter2}
+\input{Chap3/Chapter3}
+\input{Chap4/Chapter4}
+\input{Chap5/Chapter5}
+
+% References
+\input{References}
+
+\end{document}

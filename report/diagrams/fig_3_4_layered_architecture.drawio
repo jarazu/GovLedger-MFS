@@ -1,0 +1,124 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<mxfile host="app.diagrams.net" modified="2026-12-19T17:45:00.000Z" agent="Draw.io Desktop" version="24.7.17" type="device">
+  <diagram id="fig34" name="Figure 3.4 GovLedger Layered Architecture">
+    <mxGraphModel dx="1280" dy="580" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1200" pageHeight="510" background="#ffffff" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="main_arch" value="IMPLEMENTING BLOCKCHAIN ON MFS (HYBRID INTEGRATED ARCHITECTURE)" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=14.5;" vertex="1" parent="1">
+          <mxGeometry x="20" y="20" width="1160" height="470" as="geometry" />
+        </mxCell>
+        <mxCell id="l1" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="66" width="1000" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_lbl" value="MFS Client &amp;amp; Telecom&lt;br/&gt;Interface Layer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;strokeColor=none;align=left;;" vertex="1" parent="1">
+          <mxGeometry x="50" y="76" width="225" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_app" value="Mobile App" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="80" width="300" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="l1_ussd" value="USSD HSM Bridge Gateway" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="645" y="80" width="370" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="l2" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="182" width="1000" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_lbl" value="MFS Core Engine &amp;amp;&lt;br/&gt;API Middleware" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;strokeColor=none;align=left;;" vertex="1" parent="1">
+          <mxGeometry x="50" y="192" width="225" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_rt" value="Routing" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="300" y="196" width="210" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_fee" value="Fee Engine" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="535" y="196" width="210" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="l2_kyc" value="KYC Pre-check" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="770" y="196" width="245" height="62" as="geometry" />
+        </mxCell>
+        <mxCell id="l3" value="" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.8;verticalAlign=top;align=left;spacingLeft=10;spacingTop=8;fontStyle=1;fontSize=14;" vertex="1" parent="1">
+          <mxGeometry x="40" y="298" width="1000" height="174" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_lbl" value="Permissioned Consortium&lt;br/&gt;Blockchain Layer" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;strokeColor=none;align=left;;" vertex="1" parent="1">
+          <mxGeometry x="50" y="342" width="235" height="84" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_bkash" value="bkash Node" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="314" width="155" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_rocket" value="Rocket Node" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="505" y="314" width="155" height="54" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_bank" value="Commercial&lt;br/&gt;Bank Node" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="310" y="400" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_nagad" value="Nagad Node" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="505" y="400" width="155" height="56" as="geometry" />
+        </mxCell>
+        <mxCell id="l3_bb" value="Bangladesh Bank&lt;br/&gt;Supervisory&lt;br/&gt;Validator Node" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=14.5;fontStyle=1;" vertex="1" parent="1">
+          <mxGeometry x="805" y="320" width="215" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="ea12" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=none;endArrow=classic;exitX=0.45;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="l1_app" target="l2_rt">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea23" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=none;endArrow=classic;exitX=0.45;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="l2_rt" target="l3_bkash">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea32" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=none;endArrow=classic;exitX=0.4;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bb" target="l2_kyc">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ea21" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=none;endArrow=classic;exitX=0.5;exitY=0;exitDx=0;exitDy=0;entryX=0.5;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="l2_kyc" target="l1_ussd">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep1" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bkash" target="l3_rocket">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep2" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bank" target="l3_nagad">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep3" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=0.4;exitY=1;exitDx=0;exitDy=0;entryX=0.4;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bkash" target="l3_bank">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep4" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=0.5;exitY=1;exitDx=0;exitDy=0;entryX=0.5;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_rocket" target="l3_nagad">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep5" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=1;exitY=1;exitDx=0;exitDy=0;entryX=0;entryY=0;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bkash" target="l3_nagad">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ep6" value="" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=classic;endArrow=classic;exitX=1;exitY=0;exitDx=0;exitDy=0;entryX=0;entryY=1;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bank" target="l3_rocket">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ebb1" value="Smart Contract" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=12.5;startArrow=none;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.22;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_rocket" target="l3_bb">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="ebb2" value="Immutable Ledger" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=12.5;startArrow=classic;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=0;entryY=0.78;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_nagad" target="l3_bb">
+          <mxGeometry relative="1" as="geometry">
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="lbl_cons" value="Consensus" style="rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;strokeWidth=1.6;fontSize=12.5;strokeColor=none;;" vertex="1" parent="1">
+          <mxGeometry x="685" y="372" width="95" height="24" as="geometry" />
+        </mxCell>
+        <mxCell id="emerkle" value="Merde
+Receipt
+returned
+to User" style="edgeStyle=orthogonalEdgeStyle;rounded=0;orthogonalLoop=1;jettySize=auto;html=1;strokeColor=#000000;fontColor=#000000;strokeWidth=1.5;fontSize=13;startArrow=none;endArrow=classic;exitX=1;exitY=0.5;exitDx=0;exitDy=0;entryX=1;entryY=0.5;entryDx=0;entryDy=0;" edge="1" parent="1" source="l3_bb" target="l1_ussd">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="1105" y="385" />
+              <mxPoint x="1105" y="111" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>

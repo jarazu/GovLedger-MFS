@@ -1,0 +1,8 @@
+cryptography>=44.0.0
+fastapi>=0.115.0
+uvicorn>=0.32.0
+websockets>=14.0
+python-multipart>=0.0.12
+pandas>=2.2.0
+numpy>=2.0.0
+requests>=2.32.0

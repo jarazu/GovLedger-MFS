@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GovLedger-MFS — Bangladesh Bank Real-Time Supervisory Node</title>
+  <style>
+    :root {
+      --bg: #0b1220;
+      --panel: #111a2e;
+      --panel-2: #17233b;
+      --border: #253454;
+      --text: #e6edf8;
+      --muted: #93a6c6;
+      --green: #10b981;
+      --blue: #3b82f6;
+      --amber: #f59e0b;
+      --red: #ef4444;
+      --cyan: #06b6d4;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+      padding: 18px 22px 40px;
+    }
+    header {
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 14px; padding-bottom: 14px; border-bottom: 1px solid var(--border); margin-bottom: 18px;
+    }
+    .brand h1 { font-size: 20px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand p { color: var(--muted); font-size: 13px; margin-top: 2px; }
+    .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .pill {
+      padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 600;
+      border: 1px solid var(--border); background: var(--panel); color: var(--muted);
+    }
+    .pill.live { border-color: rgba(16,185,129,.45); color: var(--green); background: rgba(16,185,129,.12); }
+    .pill.idle { border-color: rgba(147,166,198,.35); }
+    .controls {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; margin-bottom: 16px;
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end;
+    }
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label { font-size: 11px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); font-weight: 600; }
+    select, input {
+      background: var(--panel-2); border: 1px solid var(--border); color: var(--text);
+      padding: 7px 10px; border-radius: 6px; font-size: 13px; min-width: 120px;
+    }
+    button {
+      padding: 8px 14px; border-radius: 6px; border: none; font-size: 13px; font-weight: 600;
+      cursor: pointer; transition: opacity .15s ease;
+    }
+    button:hover { opacity: .9; }
+    button:disabled { opacity: .45; cursor: not-allowed; }
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-danger { background: var(--red); color: #fff; }
+    .btn-amber { background: var(--amber); color: #111; }
+    .btn-ghost { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+    .kpi-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+      gap: 12px; margin-bottom: 16px;
+    }
+    .kpi {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 13px 15px;
+    }
+    .kpi .k-label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .04em; }
+    .kpi .k-val { font-size: 22px; font-weight: 700; margin-top: 4px; }
+    .kpi .k-sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .grid-2 {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(430px, 1fr));
+      gap: 14px; margin-bottom: 16px;
+    }
+    .card {
+      background: var(--panel); border: 1px solid var(--border); border-radius: 10px;
+      padding: 14px 16px; overflow: hidden;
+    }
+    .card-head {
+      display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 10px;
+    }
+    .card-head h2 { font-size: 14px; font-weight: 700; }
+    .card-head span { font-size: 11px; color: var(--muted); }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { padding: 7px 8px; text-align: left; border-bottom: 1px solid rgba(37,52,84,.65); }
+    th { color: var(--muted); font-weight: 600; font-size: 11px; text-transform: uppercase; }
+    .scroll-box { max-height: 290px; overflow-y: auto; }
+    .badge {
+      display: inline-block; padding: 2px 7px; border-radius: 999px; font-size: 11px; font-weight: 600;
+    }
+    .b-ok { background: rgba(16,185,129,.16); color: var(--green); }
+    .b-rej { background: rgba(239,68,68,.16); color: var(--red); }
+    .b-pend { background: rgba(245,158,11,.16); color: var(--amber); }
+    .mono { font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: 11.5px; }
+    svg.chart { width: 100%; height: 150px; background: var(--panel-2); border-radius: 8px; border: 1px solid var(--border); }
+    .op-bar-row { display: flex; align-items: center; gap: 10px; margin: 7px 0; font-size: 12px; }
+    .op-bar-track { flex: 1; height: 10px; background: var(--panel-2); border-radius: 999px; overflow: hidden; }
+    .op-bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+    .verify-box {
+      background: var(--panel-2); border: 1px solid var(--border); border-radius: 8px;
+      padding: 12px; margin-top: 10px; font-size: 12px;
+    }
+    .status-pass { border-color: rgba(16,185,129,.6); background: rgba(16,185,129,.08); }
+    .status-fail { border-color: rgba(239,68,68,.6); background: rgba(239,68,68,.08); }
+    .inline-form { display: flex; flex-wrap: wrap; gap: 8px; align-items: flex-end; }
+    @media (max-width: 720px) { .grid-2 { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <h1>GovLedger-MFS Supervisory Node &amp; Real-Time Dataset Streamer</h1>
+      <p>Consortium Execute-Order-Validate Prototype (bKash, Rocket, Nagad, Commercial Banks &amp; Bangladesh Bank Seal)</p>
+    </div>
+    <div class="pill-row">
+      <span id="streamBadge" class="pill idle">STREAM: IDLE</span>
+      <span id="fxPill" class="pill">USD/BDT: --</span>
+      <span id="limitPill" class="pill">Daily AML Limit: BDT 50,000</span>
+    </div>
+  </header>
+
+  <section class="controls">
+    <div class="field">
+      <label>Dataset (PaySim Schema)</label>
+      <select id="datasetSelect" style="min-width:220px;"></select>
+    </div>
+    <div class="field">
+      <label>Stream Rate (TPS)</label>
+      <select id="tpsSelect">
+        <option value="50">50 TPS (Watch Live)</option>
+        <option value="250" selected>250 TPS (Normal)</option>
+        <option value="750">750 TPS (Busy Hour)</option>
+        <option value="1800">1,800 TPS (Eid Peak Burst)</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Records to Replay</label>
+      <input id="maxRowsInput" type="number" value="2500" min="50" max="50000" step="100" />
+    </div>
+    <div class="field">
+      <label>Block Size (Tx/Block)</label>
+      <input id="batchSizeInput" type="number" value="100" min="10" max="2500" step="50" />
+    </div>
+    <button id="btnStart" class="btn-primary" onclick="startStream()">Start Real-Time Stream</button>
+    <button id="btnStop" class="btn-danger" onclick="stopStream()" disabled>Stop</button>
+    <button class="btn-amber" onclick="runBenchmark()">Run N=100..2500 Benchmark</button>
+    <button class="btn-ghost" onclick="resetLedger()">Reset Ledger</button>
+    <div class="field" style="margin-left:auto;">
+      <label>Upload Kaggle PaySim CSV</label>
+      <input id="csvUpload" type="file" accept=".csv" onchange="uploadCsv(this)" style="padding:4px 6px;" />
+    </div>
+  </section>
+
+  <section class="kpi-grid">
+    <div class="kpi">
+      <div class="k-label">Live Stream Rate</div>
+      <div class="k-val" id="kTps" style="color:var(--green);">0 TPS</div>
+      <div class="k-sub" id="kProgress">0 / 0 streamed</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Avg / P95 Crypto Latency</div>
+      <div class="k-val" id="kCrypto">0.00 ms</div>
+      <div class="k-sub" id="kCryptoP95">P95: 0.00 ms (ECDSA P-256)</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">End-to-End Commit Latency</div>
+      <div class="k-val" id="kE2E">0.00 ms</div>
+      <div class="k-sub" id="kE2EP95">Includes DB + Policy Checks</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Committed On-Chain</div>
+      <div class="k-val" id="kCommitted" style="color:var(--cyan);">0</div>
+      <div class="k-sub" id="kPending">Mempool: 0 pending</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">AML / Limit Blocked</div>
+      <div class="k-val" id="kRejected" style="color:var(--red);">0</div>
+      <div class="k-sub" id="kRejDetail">Limit: 0 | Insolvent: 0</div>
+    </div>
+    <div class="kpi">
+      <div class="k-label">Latest BB Sealed Block</div>
+      <div class="k-val" id="kBlock">#0</div>
+      <div class="k-sub" id="kSealTime">Seal Time: 0 ms</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Real-Time Throughput (TPS) &amp; Latency</h2>
+        <span id="chartSub">Live telemetry samples</span>
+      </div>
+      <svg id="tpsChart" class="chart" viewBox="0 0 600 150" preserveAspectRatio="none"></svg>
+      <div style="margin-top:12px;">
+        <div class="card-head" style="margin-bottom:4px;"><h2>Consortium Operator Share</h2><span id="fraudCount">PaySim Fraud Labels Caught: 0</span></div>
+        <div class="op-bar-row"><span style="width:65px;">bKash</span><div class="op-bar-track"><div id="barBkash" class="op-bar-fill" style="width:0%;background:#e11d48;"></div></div><span id="cntBkash" style="width:55px;text-align:right;">0</span></div>
+        <div class="op-bar-row"><span style="width:65px;">Nagad</span><div class="op-bar-track"><div id="barNagad" class="op-bar-fill" style="width:0%;background:#f97316;"></div></div><span id="cntNagad" style="width:55px;text-align:right;">0</span></div>
+        <div class="op-bar-row"><span style="width:65px;">Rocket</span><div class="op-bar-track"><div id="barRocket" class="op-bar-fill" style="width:0%;background:#8b5cf6;"></div></div><span id="cntRocket" style="width:55px;text-align:right;">0</span></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Manual MFS Transaction &amp; Merkle Receipt Verifier</h2>
+        <span>Test USSD/App signing + tampering detection</span>
+      </div>
+      <div class="inline-form" style="margin-bottom:12px;">
+        <div class="field"><label>Sender</label><input id="mSender" value="C8801711001" style="min-width:110px;" /></div>
+        <div class="field"><label>Receiver</label><input id="mReceiver" value="M8801822001" style="min-width:110px;" /></div>
+        <div class="field"><label>Amount (BDT)</label><input id="mAmount" type="number" value="2500" style="width:95px;" /></div>
+        <div class="field">
+          <label>Channel</label>
+          <select id="mChannel" style="min-width:120px;">
+            <option>USSD (*247#)</option>
+            <option>USSD (*322#)</option>
+            <option>Mobile App</option>
+          </select>
+        </div>
+        <button class="btn-primary" onclick="submitManualTx()">Sign &amp; Commit Tx</button>
+      </div>
+      <div class="inline-form">
+        <div class="field" style="flex:1;"><label>TxID for Merkle Verification</label><input id="vTxId" placeholder="Click any committed TxID below..." style="width:100%;" /></div>
+        <button class="btn-primary" onclick="verifyMerkle(false)">Verify Inclusion</button>
+        <button class="btn-danger" onclick="verifyMerkle(true)">Simulate +1 BDT Tamper</button>
+      </div>
+      <div id="verifyResult" class="verify-box">Click any <strong>COMMITTED</strong> transaction below or submit a manual transfer to inspect its <code>O(log2 n)</code> Merkle inclusion proof.</div>
+    </div>
+  </section>
+
+  <section class="grid-2">
+    <div class="card">
+      <div class="card-head">
+        <h2>Live MFS Transaction Stream (Click TxID to Verify Merkle Proof)</h2>
+        <select id="txFilter" onchange="refreshTables()" style="min-width:120px;padding:4px 8px;font-size:12px;">
+          <option value="ALL">All Statuses</option>
+          <option value="COMMITTED">Committed Only</option>
+          <option value="REJECTED">Rejected / AML Only</option>
+        </select>
+      </div>
+      <div class="scroll-box">
+        <table>
+          <thead>
+            <tr><th>TxID</th><th>Op / Channel</th><th>Type</th><th>Amount (BDT)</th><th>Block</th><th>Status / Rule</th></tr>
+          </thead>
+          <tbody id="txBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-head">
+        <h2>Bangladesh Bank Sealed Blocks (<code>H_block</code> &amp; <code>MerkleRoot</code>)</h2>
+        <span>Deterministic consensus finality</span>
+      </div>
+      <div class="scroll-box">
+        <table>
+          <thead>
+            <tr><th>Height</th><th>Txs</th><th>Seal (ms)</th><th>Merkle Root</th><th>Block Hash</th></tr>
+          </thead>
+          <tbody id="blockBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" id="benchCard" style="display:none;">
+    <div class="card-head">
+      <h2>Chapter 4 Automated Benchmark Results (Real Dataset Batches N = 100, 500, 1000, 2500)</h2>
+      <span id="benchDatasetLabel"></span>
+    </div>
+    <table>
+      <thead>
+        <tr>
+          <th>Batch (N)</th><th>Committed</th><th>AML/Bal Rejected</th><th>Avg Crypto (ms)</th>
+          <th>P95 (ms)</th><th>Merkle+BB Seal (ms)</th><th>Total Batch (s)</th><th>Throughput (TPS)</th>
+        </tr>
+      </thead>
+      <tbody id="benchBody"></tbody>
+    </table>
+  </section>
+
+  <script>
+    let ws;
+    async function loadDatasets() {
+      const res = await fetch('/api/datasets');
+      const data = await res.json();
+      const sel = document.getElementById('datasetSelect');
+      sel.innerHTML = '';
+      for (const d of data.datasets) {
+        const opt = document.createElement('option');
+        opt.value = d.name;
+        opt.textContent = `${d.name} (${d.size_kb} KB)`;
+        if (d.is_default) opt.selected = true;
+        sel.appendChild(opt);
+      }
+    }
+
+    function connectWs() {
+      const proto = location.protocol === 'https:' ? 'wss' : 'ws';
+      ws = new WebSocket(`${proto}://${location.host}/ws/live`);
+      ws.onmessage = (ev) => applySnapshot(JSON.parse(ev.data));
+      ws.onclose = () => setTimeout(connectWs, 1500);
+    }
+
+    function applySnapshot(msg) {
+      const s = msg.stream || {};
+      const m = msg.metrics || {};
+
+      const badge = document.getElementById('streamBadge');
+      badge.textContent = s.running ? `STREAM: LIVE (${s.target_tps} TPS)` : 'STREAM: IDLE';
+      badge.className = s.running ? 'pill live' : 'pill idle';
+      document.getElementById('btnStart').disabled = !!s.running;
+      document.getElementById('btnStop').disabled = !s.running;
+      document.getElementById('fxPill').textContent = `USD/BDT: ${s.fx_usd_bdt || '--'} (${s.fx_source || ''})`;
+
+      document.getElementById('kTps').textContent = `${Math.round(m.live_tps || 0).toLocaleString()} TPS`;
+      document.getElementById('kProgress').textContent = `${(s.streamed_rows || 0).toLocaleString()} / ${(s.max_rows || 0).toLocaleString()} streamed`;
+      document.getElementById('kCrypto').textContent = `${(m.avg_crypto_latency_ms || 0).toFixed(4)} ms`;
+      document.getElementById('kCryptoP95').textContent = `P95: ${(m.p95_crypto_latency_ms || 0).toFixed(4)} ms (ECDSA P-256)`;
+      document.getElementById('kE2E').textContent = `${(m.avg_e2e_latency_ms || 0).toFixed(3)} ms`;
+      document.getElementById('kE2EP95').textContent = `P95: ${(m.p95_e2e_latency_ms || 0).toFixed(3)} ms (DB+Policy)`;
+      document.getElementById('kCommitted').textContent = (m.total_committed || 0).toLocaleString();
+      document.getElementById('kPending').textContent = `Mempool: ${m.pending_mempool || 0} pending`;
+      document.getElementById('kRejected').textContent = (m.total_rejected || 0).toLocaleString();
+      document.getElementById('kRejDetail').textContent = `Limit: ${m.total_aml_limit_caught || 0} | Insolvent: ${m.total_insolvent_caught || 0}`;
+      document.getElementById('fraudCount').textContent = `PaySim Fraud Labels Caught: ${m.total_fraud_labels_caught || 0}`;
+
+      if (m.latest_block) {
+        document.getElementById('kBlock').textContent = `#${m.latest_block.height}`;
+        document.getElementById('kSealTime').textContent = `Seal Time: ${(m.latest_block.seal_time_ms || 0).toFixed(2)} ms`;
+      }
+
+      const ops = m.operator_counts || {};
+      const totalOp = Math.max(1, (ops.bKash || 0) + (ops.Nagad || 0) + (ops.Rocket || 0));
+      document.getElementById('barBkash').style.width = `${((ops.bKash || 0) / totalOp * 100).toFixed(1)}%`;
+      document.getElementById('barNagad').style.width = `${((ops.Nagad || 0) / totalOp * 100).toFixed(1)}%`;
+      document.getElementById('barRocket').style.width = `${((ops.Rocket || 0) / totalOp * 100).toFixed(1)}%`;
+      document.getElementById('cntBkash').textContent = (ops.bKash || 0).toLocaleString();
+      document.getElementById('cntNagad').textContent = (ops.Nagad || 0).toLocaleString();
+      document.getElementById('cntRocket').textContent = (ops.Rocket || 0).toLocaleString();
+
+      drawTpsChart(msg.tps_history || []);
+      renderTxRows(msg.recent_txs || []);
+      renderBlockRows(msg.recent_blocks || []);
+    }
+
+    function drawTpsChart(pts) {
+      const svg = document.getElementById('tpsChart');
+      if (!pts.length) { svg.innerHTML = '<text x="20" y="80" fill="#93a6c6" font-size="13">Start stream to plot live TPS...</text>'; return; }
+      const maxTps = Math.max(100, ...pts.map(p => p.tps));
+      const coords = pts.map((p, i) => {
+        const x = pts.length === 1 ? 300 : (i / (pts.length - 1)) * 580 + 10;
+        const y = 135 - (p.tps / maxTps) * 115;
+        return `${x.toFixed(1)},${y.toFixed(1)}`;
+      }).join(' ');
+      svg.innerHTML = `
+        <line x1="10" y1="20" x2="590" y2="20" stroke="#253454" stroke-dasharray="4"/>
+        <line x1="10" y1="78" x2="590" y2="78" stroke="#253454" stroke-dasharray="4"/>
+        <line x1="10" y1="135" x2="590" y2="135" stroke="#253454"/>
+        <polyline fill="none" stroke="#10b981" stroke-width="2.5" points="${coords}" />
+        <text x="12" y="16" fill="#93a6c6" font-size="11">Peak scale: ${Math.round(maxTps)} TPS</text>
+      `;
+    }
+
+    function renderTxRows(rows) {
+      const filter = document.getElementById('txFilter').value;
+      const filtered = filter === 'ALL' ? rows : rows.filter(r => r.status === filter);
+      const tb = document.getElementById('txBody');
+      tb.innerHTML = filtered.map(tx => {
+        const cls = tx.status === 'COMMITTED' ? 'b-ok' : (tx.status === 'REJECTED' ? 'b-rej' : 'b-pend');
+        const label = tx.status === 'REJECTED' ? tx.reason : tx.status;
+        return `<tr>
+          <td class="mono"><a href="#" style="color:#60a5fa;" onclick="selectTx('${tx.tx_id}');return false;">${tx.tx_id}</a></td>
+          <td>${tx.operator}<br><span style="color:var(--muted);font-size:10.5px;">${tx.channel}</span></td>
+          <td>${tx.tx_type}</td>
+          <td class="mono">${Number(tx.amount).toLocaleString(undefined,{minimumFractionDigits:2})}</td>
+          <td class="mono">${tx.block_height !== null && tx.block_height !== undefined ? '#' + tx.block_height : '-'}</td>
+          <td><span class="badge ${cls}">${label}</span></td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderBlockRows(blocks) {
+      document.getElementById('blockBody').innerHTML = blocks.map(b => `<tr>
+        <td class="mono">#${b.height}</td>
+        <td class="mono">${b.tx_count}</td>
+        <td class="mono">${Number(b.seal_time_ms).toFixed(2)}</td>
+        <td class="mono">${String(b.merkle_root).slice(0,14)}...</td>
+        <td class="mono">${String(b.h_block).slice(0,14)}...</td>
+      </tr>`).join('');
+    }
+
+    async function refreshTables() {
+      const status = document.getElementById('txFilter').value;
+      const res = await fetch(`/api/transactions?status=${encodeURIComponent(status)}&limit=30`);
+      const data = await res.json();
+      renderTxRows(data.transactions || []);
+    }
+
+    function selectTx(txId) {
+      document.getElementById('vTxId').value = txId;
+      verifyMerkle(false);
+    }
+
+    async function startStream() {
+      await fetch('/api/stream/start', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          dataset: document.getElementById('datasetSelect').value,
+          target_tps: Number(document.getElementById('tpsSelect').value),
+          max_rows: Number(document.getElementById('maxRowsInput').value),
+          batch_size: Number(document.getElementById('batchSizeInput').value),
+          reset_before_start: true
+        })
+      });
+    }
+
+    async function stopStream() { await fetch('/api/stream/stop', {method:'POST'}); }
+    async function resetLedger() { await fetch('/api/reset', {method:'POST'}); }
+
+    async function submitManualTx() {
+      const res = await fetch('/api/tx/submit', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({
+          sender: document.getElementById('mSender').value,
+          receiver: document.getElementById('mReceiver').value,
+          amount: Number(document.getElementById('mAmount').value),
+          channel: document.getElementById('mChannel').value,
+          operator: document.getElementById('mChannel').value.includes('322') ? 'Rocket' : 'bKash',
+          tx_type: 'TRANSFER'
+        })
+      });
+      const data = await res.json();
+      if (data.transaction) {
+        document.getElementById('vTxId').value = data.transaction.tx_id;
+        verifyMerkle(false);
+      }
+    }
+
+    async function verifyMerkle(tamper) {
+      const txId = document.getElementById('vTxId').value.trim();
+      const box = document.getElementById('verifyResult');
+      if (!txId) { box.textContent = 'Enter or click a committed TxID first.'; return; }
+      let tamperedAmt = null;
+      if (tamper) {
+        const orig = await (await fetch(`/api/receipt/${encodeURIComponent(txId)}`)).json();
+        tamperedAmt = 9999.01;
+        if (orig.found && orig.original_tx_hash) tamperedAmt = 1.01 + Math.floor(Math.random() * 100);
+      }
+      const res = await fetch('/api/verify-merkle', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ tx_id: txId, tampered_amount: tamperedAmt })
+      });
+      const d = await res.json();
+      if (!d.verified) {
+        box.className = 'verify-box status-fail';
+        box.innerHTML = `<strong>VERIFICATION FAILED</strong> for <code>${txId}</code>${d.tamper_simulated ? ' (Tampered Amount Injected!)' : ''}<br>
+          ${d.detail || 'Merkle root mismatch: computed leaf hash does not reconstruct Bangladesh Bank sealed MerkleRoot.'}<br>
+          <span class="mono">Computed: ${(d.computed_tx_hash || '').slice(0,28)}... vs Sealed Root: ${(d.merkle_root || '').slice(0,24)}...</span>`;
+      } else {
+        box.className = 'verify-box status-pass';
+        box.innerHTML = `<strong>MERKLE PROOF VALIDATED (Block #${d.block_height})</strong> for <code>${txId}</code><br>
+          Inclusion Path Length: <strong>${d.path_length_log2}</strong> sibling hashes (<code>O(log2 n)</code>)<br>
+          <span class="mono">MerkleRoot: ${d.merkle_root.slice(0,32)}... | Sig_BB: ${d.sig_bb.slice(0,26)}...</span>`;
+      }
+    }
+
+    async function runBenchmark() {
+      const ds = document.getElementById('datasetSelect').value;
+      const card = document.getElementById('benchCard');
+      card.style.display = 'block';
+      document.getElementById('benchDatasetLabel').textContent = `Running N=100, 500, 1000, 2500 on ${ds}...`;
+      const res = await fetch('/api/benchmark', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ dataset: ds, batch_sizes: [100, 500, 1000, 2500] })
+      });
+      const data = await res.json();
+      document.getElementById('benchDatasetLabel').textContent = `Dataset: ${data.dataset}`;
+      document.getElementById('benchBody').innerHTML = (data.results || []).map(r => `<tr>
+        <td class="mono">${r.batch_size}</td>
+        <td class="mono">${r.committed}</td>
+        <td class="mono">${r.rejected_aml_or_balance}</td>
+        <td class="mono">${r.avg_tx_crypto_ms.toFixed(4)}</td>
+        <td class="mono">${r.p95_crypto_ms.toFixed(4)}</td>
+        <td class="mono">${r.merkle_bb_seal_ms.toFixed(4)}</td>
+        <td class="mono">${r.total_batch_time_s.toFixed(4)}</td>
+        <td class="mono" style="color:var(--green);font-weight:700;">${r.throughput_tps.toFixed(2)} TPS</td>
+      </tr>`).join('');
+    }
+
+    async function uploadCsv(input) {
+      if (!input.files || !input.files[0]) return;
+      const fd = new FormData();
+      fd.append('file', input.files[0]);
+      const res = await fetch('/api/upload-dataset', { method: 'POST', body: fd });
+      if (!res.ok) {
+        const err = await res.json();
+        alert('Upload failed: ' + (err.detail || res.statusText));
+        return;
+      }
+      await loadDatasets();
+      alert('Uploaded PaySim CSV successfully!');
+    }
+
+    loadDatasets();
+    connectWs();
+  </script>
+</body>
+</html>

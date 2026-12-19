@@ -1,0 +1,12 @@
+\begin{tabularx}{\textwidth}{@{}p{3.0cm}X@{}}
+$Tx$ & Structured MFS transaction payload \\
+$SK_{sender}$ & Asymmetric private signing key of the sender wallet \\
+$PK_{sender}$ & Public verification key of the sender wallet \\
+$Sig_{sender}$ & Cryptographic ECDSA digital signature of the sender \\
+$Sig_{BB}$ & Supervisory validator digital signature of Bangladesh Bank \\
+$H_{prev}$ & SHA-256 cryptographic hash of the preceding block \\
+$H_{block}$ & SHA-256 cryptographic hash of the current committed block \\
+$MerkleRoot$ & Binary Merkle tree root digest of all transactions in a block \\
+$MerklePath$ & Logarithmic sibling hash path $O(\log_2 n)$ for client inclusion verification \\
+$L_{max}$ & Maximum daily regulatory transaction limit (BDT 50,000) \\
+\end{tabularx}

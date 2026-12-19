@@ -1,0 +1,183 @@
+\chapter{Methodology}
+\label{chap:methodology}
+
+\section{Overview}
+This chapter discusses the methodology adopted in designing GovLedger-MFS. To build an architecture that preserves backward compatibility with existing mobile payment channels while reducing single-institution ledger vulnerabilities, the methodology proceeds in four structured stages: (1) analyzing the individual operational workflows of How a Blockchain Transaction Works and How Existing MFS Transaction Works, (2) conducting a direct step-by-step comparison between the two paradigms, (3) combining blockchain technology onto MFS infrastructure to establish the layered system architecture, end-to-end Blockchain-Integrated MFS workflow, Execute-Order-Validate execution mapping, and lightweight Merkle proof verification, and (4) calibrating a PaySim-based real-time transaction dataset streamer with persistent SQLite WAL World-State execution.
+
+\section{Individual Operational Workflows}
+
+\subsection{How a Blockchain Transaction Works}
+A blockchain network works on a decentralized system, with no central entity to rely on, and completes transactions using a cryptographically verifiable and structured 10-step process~\cite{ref5,ref8}. As shown in Figure~\ref{fig:blockchain_workflow}, the whole process runs step-by-step starting from the user's initiation to the ledger finality:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{User Initiates Transaction (Step 1):} User sends a request for a value transfer or a request to execute a Smart Contract from a Digital Wallet interface.
+    \item \textbf{Transaction is Signed (Step 2):} The transaction payload is locally signed using the sender's asymmetric private key (ECDSA), for authenticity and non-repudiation~\cite{ref5}.
+    \item \textbf{Broadcast to P2P Network (Step 3):} The signed transaction is propagated throughout the distributed validator nodes' peer-to-peer (P2P) network.
+    \item \textbf{Validation --- Initial Checks (Step 4):} Initially, the receiving nodes independently perform their own checks of the cryptographic signature, balance of the sender's account, and formatting of the payload.
+    \item \textbf{Is Transaction Valid? (Step 5 --- Decision Gate):} If it is not validated (`No'), it is rejected and discarded immediately. If valid (`Yes'), it moves on to the transaction pool.
+    \item \textbf{Enters the Mempool (Step 6):} Validated transactions will be queued in the `mempool' (memory pool) until they get selected for inclusion in a block.
+    \item \textbf{Block Packing \& Consensus (Step 7):} Block producers (validators) collect transactions that are waiting to be added to the chain into a candidate block and run the consensus process. If there is no consensus (`No'), then the transactions are re-queued or dropped.
+    \item \textbf{Is Block Confirmed by Consensus?} Validator nodes check the consensus quorum (Step 8 --- Decision Gate). If it is not confirmed (`No'), the candidate block is rejected; otherwise, it moves on to block chaining (`Yes').
+    \item \textbf{Chained to the Blockchain (Step 9):} The validated block is cryptographically connected with the hash of the previous block which results in an append-only chronological chain~\cite{ref2,ref9}.
+    \item \textbf{Transaction Finalized \& Updated (Step 10):} The block is added to all of the network nodes and the shared ledger is updated and balances in the wallets are finalized.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{images/fig_3_1_blockchain_workflow.pdf}
+\caption{How a Blockchain Transaction Works (10-Step Lifecycle Flowchart).}
+\label{fig:blockchain_workflow}
+\end{figure}
+
+\subsection{How Existing MFS Transaction Works}
+Unlike distributed ledgers, the current Mobile Financial Services in Bangladesh, like bKash, Rocket, and Nagad, rely on a centralized client-server database pipeline with a single-institution ACID semantics~\cite{ref3}. The 10-step operational flow of an existing MFS transfer is described below in Figure~\ref{fig:existing_mfs_workflow}:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{User Initiates MFS Transfer (Step 1):} The user enters the recipient's mobile number and transfer amount via telecom USSD menu (\texttt{*247\#} / \texttt{*322\#}) or smartphone mobile app.
+    \item \textbf{PIN \& OTP Authentication (Step 2):} The user enters their secret 4/5-digit PIN, and the mobile operator's telecom gateway routes the MSISDN and One-Time Password (OTP) to the MFS platform.
+    \item \textbf{MFS Core Server Validation (Step 3):} This is a centralized middleware validation of the wallet balance, active account status and the daily transaction limit of the sending wallet, as regulated by the government.
+    \item \textbf{Transaction Pre-Checks (Step 4):} Initial-session authentication and anti-fraud rule verification occur in the MFS core system.
+    \item \textbf{Solvent \& Within Limit? (Step 5 --- Decision Gate):} If the sender does not have enough funds in their account or if they have exceeded the daily limit (`No'), then the transaction is rejected. If compliant (`Yes') then the processing continues to database locking.
+    \item \textbf{Isolated Central RDBMS Lock (Step 6):} The single-institution relational database (e.g., Oracle/SQL Server) holds row-level locks on the wallet records of the sender and receiver.
+    \item \textbf{Double-Entry Ledger Update (Step 7):} The central server debits the sender and credits the receiver and creates a proprietary Transaction ID (TrxID). If a network or gateway timeout occurs before commit (`No/Timeout'), then there is an unrecorded drop risk.
+    \item \textbf{Lock \& Debit Successful? (Step 8 --- Decision Gate):} If the database commit fails (`No'), then the transaction is discarded; otherwise, (`Yes') confirmation dispatch will proceed.
+    \item \textbf{Plain-Text SMS Confirmation (Step 9):} An automated SMS gateway sends a plain-text notification with the centralized TrxID to the sender and the receiver.
+    \item \textbf{Delayed EoD Regulatory Report (Step 10):} The reports of Trust Cum Settlement Account (TCSA) bank reconciliation and End-of-Day (EoD) batch are sent asynchronously to Bangladesh Bank~\cite{ref3}.
+\end{enumerate}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{images/fig_3_2_existing_mfs_workflow.pdf}
+\caption{How Existing MFS Transaction Works (10-Step Flowchart).}
+\label{fig:existing_mfs_workflow}
+\end{figure}
+
+\section{Comparison Between Blockchain and Existing MFS Workflows}
+The key differences between standalone blockchain networks and centralized MFS platforms are evident when comparing Figures~\ref{fig:blockchain_workflow} and~\ref{fig:existing_mfs_workflow}. Existing MFS is built on USSD and mobile apps and offers universal access with immediate updates to the centralized database; however, it has the following limitations: isolated database custody, timeout drop risk, SMS receipt is in plain text, not mathematically proven, and End-of-Day regulatory visibility is delayed. On the other hand, blockchain technology offers cryptographic signing, multi-node consensus, hash chain of previous blocks, verification processes that cannot be tampered with, but demands seamless integration with the existing MFS telecom gateways and KYC engines~\cite{ref8,ref12}. A comprehensive comparison is given across all the stages of operation in Table~\ref{tab:op_comparison}.
+
+\begin{table}[htbp]
+\centering
+\caption{Operational Comparison Across Blockchain, Existing MFS, and Blockchain-Integrated MFS}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.4cm}p{3.6cm}p{3.6cm}X@{}}
+\toprule
+\textbf{Operational Stage} & \textbf{How Blockchain Works (Fig.~\ref{fig:blockchain_workflow})} & \textbf{How Existing MFS Works (Fig.~\ref{fig:existing_mfs_workflow})} & \textbf{Blockchain-Integrated MFS (Fig.~\ref{fig:integrated_workflow})} \\
+\midrule
+Initiation \& Signing & User wallet signs payload directly with private key. & User enters PIN/OTP via USSD or mobile app. & App signs locally; USSD HSM Bridge signs with ECDSA key. \\
+Gateway \& Pre-Check & Broadcast directly to open P2P nodes. & Telco gateway \& MFS server validate PIN, balance \& limits. & MFS middleware verifies PIN, KYC \& limits before broadcast. \\
+Validation Logic & Nodes check signature \& balance; valid Tx enters mempool. & Isolated RDBMS locks sender/receiver wallet rows. & Consortium smart contracts validate rules across peers. \\
+Consensus \& Commit & Validators pack block, run consensus \& hash-chain block. & Single-server double-entry update; timeout drop risk. & BFT consortium consensus + SHA-256 block chaining. \\
+User Proof & Shared ledger updated across all nodes. & Plain-text SMS with operator-generated TrxID. & Immutable ledger commit + tamper-evident Merkle Receipt. \\
+Regulatory Audit & Public/node ledger inspection without central bank role. & Delayed End-of-Day (EoD) batch report to Bangladesh Bank. & Real-time Bangladesh Bank supervisory node audit. \\
+\bottomrule
+\end{tabularx}
+\label{tab:op_comparison}
+\end{table}
+
+\section{Combining Blockchain on MFS: How Blockchain-Integrated MFS Works}
+
+\subsection{Three-Layer Hybrid System Architecture}
+Figure~\ref{fig:layered_arch} illustrates the complete structural deployment of GovLedger-MFS, mapping how the existing MFS functional flow and blockchain functional flow merge into a three-layer hybrid decentralization architecture~\cite{ref11}:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{MFS Client \& Telecom Interface Layer:} Enables financial inclusion for all end-users both smartphone users, through the Mobile App, and feature-phone users through the USSD HSM Bridge Gateway, without mandating end-users to run blockchain nodes~\cite{ref8}.
+    \item \textbf{MFS Core Engine \& API Middleware:} Carries out Routing, Fee Engine calculation and KYC Pre-check before proposing the transactions to the blockchain tier, maintaining the existing telecom and core banking integrations~\cite{ref12}.
+    \item \textbf{Permissioned Consortium Blockchain Layer:} Connects bKash Node, Commercial Bank Node, Rocket Node, Nagad Node, and the Bangladesh Bank Supervisory Validator Node to execute Smart Contracts, achieve Consensus, maintain the Immutable Ledger, and return a verifiable Merkle Receipt to the user.
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{images/fig_3_4_layered_architecture.pdf}
+\caption{Integrated Blockchain-Enabled MFS Layered Architecture (GovLedger-MFS).}
+\label{fig:layered_arch}
+\end{figure}
+
+\begin{table}[!htbp]
+\centering
+\caption{Consortium Node Taxonomy and Cryptographic Privileges}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{2.9cm}p{3.8cm}p{3.6cm}X@{}}
+\toprule
+\textbf{Network Layer} & \textbf{Participating Entities} & \textbf{Node Role} & \textbf{Ledger Privileges} \\
+\midrule
+Regulatory Validator & Bangladesh Bank, Ministry of Finance / BFIU & Root Supervisory Validator \& Ordering Nodes & Real-time audit mirror; mandatory block seal; zero retail initiation. \\
+MFS \& Bank Peers & bKash, Rocket, Nagad, Commercial Bank Nodes & Endorsing \& Committing Peer Nodes (CouchDB) & Propose \& endorse transfers; execute smart contracts; replicate ledger. \\
+Client \& Telecom Interface & Retail Users, Agents, Merchants & Mobile App \& USSD HSM Bridge Gateway & Sign transactions locally ($SK_{sender}$); verify Merkle Receipts. \\
+\bottomrule
+\end{tabularx}
+\label{tab:node_taxonomy}
+\end{table}
+
+\subsection{End-to-End Integrated Transaction Lifecycle and Execute-Order-Validate Mapping}
+GovLedger-MFS merges both pipelines into a single 10-step workflow (Figure~\ref{fig:integrated_workflow}) to provide the best of both worlds for accessibility of existing MFS and the cryptographic immutability and real-time auditability of blockchain. This pipeline directly corresponds to the three-phase Execute-Order-Validate paradigm of Hyperledger Fabric~\cite{ref1} without the sequential bottleneck of previous Order-Execute blockchains:
+\begin{itemize}[leftmargin=1.5em]
+    \item \textbf{During Phase I --- Execution \& Endorsement (Steps 1--5):} The USSD HSM Bridge Gateway or Mobile App signs the transaction payload with an ECDSA private key during Step 1 (MFS Request \& Key Sign). Existing MFS middleware validates PIN, KYC and daily limits in Step 2 (MFS Gateway \& Pre-Check). In Step 3 (Broadcast to Consortium), the proposal is made to the endorsing peers (bKash, Rocket, Nagad, Commercial Bank and Bangladesh Bank). During Step 4 (Smart Contract Verification) and Step 5 (Valid \& Compliant?), chaincode simulates the transfer against the current World State and creates cryptographically signed read-write set endorsements.
+    \item \textbf{Phase II --- Consensus \& Ordering (Steps 6--8):} In Step 6 (Consortium Consensus), Ordering Service Nodes (OSNs) execute Byzantine fault-tolerant consensus (IBFT 2.0 / Raft) to create a deterministic total order on the endorsed transactions~\cite{ref1,ref4,ref7}. In Step 7 (Cryptographic Block Link), the validated batch is converted into a binary Merkle tree, which is sealed by Bangladesh Bank and linked to the previous block using SHA-256. Step 8 (Consensus Achieved?) provides for atomic batch confirmation, without partial corruption of the balances.
+    \item \textbf{Phase III --- Validation, Commit \& Real-Time Audit (Steps 9--10):} In Step 9 (Immutable Ledger \& Receipt), all consortium peers validate endorsement policies and read-write version dependencies using a chaincode called Validation System Chaincode (VSCC), append the block to their local ledgers and return a tamper-evident Merkle Receipt to the user~\cite{ref1,ref6}. Bangladesh Bank's Supervisory Validator node checks the settled transaction in real time in Step 10 (Real-Time BB Audit).
+\end{itemize}
+
+\begin{figure}[!htbp]
+\centering
+\includegraphics[width=0.98\textwidth]{images/fig_3_3_integrated_workflow.pdf}
+\caption{How Blockchain-Integrated MFS Works (GovLedger-MFS 10-Step Flowchart).}
+\label{fig:integrated_workflow}
+\end{figure}
+
+\subsection{Cryptographic Protocol, Endorsement Policy, and Lightweight Merkle Verification}
+All transaction payloads are signed with ECDSA on the NIST P-256 curve (Equation~\ref{eq:tx_payload}), with hash-linked blocks being validated by the signature of Bangladesh Bank's validator~\cite{ref1,ref5} using SHA-256 (Equation~\ref{eq:block_hash}) under the consortium endorsement policy in Equation~\ref{eq:endorsement_policy}:
+\begin{equation}
+Tx = \{TxID,\, ID_{sender},\, ID_{receiver},\, Amount,\, Timestamp,\, Nonce,\, Sig_{sender}\}
+\label{eq:tx_payload}
+\end{equation}
+\begin{equation}
+H_{block} = \mathrm{SHA\text{-}256}\bigl( H_{prev} \parallel MerkleRoot(Tx_1 \dots Tx_n) \parallel Timestamp \parallel Sig_{BB} \bigr)
+\label{eq:block_hash}
+\end{equation}
+\begin{equation}
+\begin{aligned}
+\text{Policy} = \mathrm{AND}\bigl(&\texttt{'BangladeshBankMSP.peer'}, \\
+&\mathrm{OR}(\texttt{'bKashMSP.peer'},\; \texttt{'RocketMSP.peer'}, \\
+&\quad \texttt{'NagadMSP.peer'},\; \texttt{'CommercialBankMSP.peer'})\bigr)
+\end{aligned}
+\label{eq:endorsement_policy}
+\end{equation}
+
+\begingroup
+\interlinepenalty=10000
+Following Merkle~\cite{ref6} and Singh~\cite{ref8}, lightweight mobile wallets perform the inclusion checking of a particular transaction in $O(\log_2 n)$ hash operations, but they don't download the entire blockchain, rather they rely on the Merkle Receipt verification in Equation~\ref{eq:verify_merkle}:
+\begin{equation}
+\mathrm{VerifyMerkle}\bigl( \mathrm{SHA\text{-}256}(Tx),\; MerklePath,\; MerkleRoot \bigr) = \mathrm{True}
+\label{eq:verify_merkle}
+\end{equation}
+
+\endgroup
+
+\subsection{Real-Time Dataset Calibration and Streaming Implementation}
+\label{sec:realtime_dataset}
+To evaluate GovLedger-MFS under realistic transaction arrivals rather than static in-memory loops, a real-time streaming prototype was implemented in Python using FastAPI, WebSockets, OpenSSL NIST P-256 ECDSA (\texttt{cryptography}), and persistent SQLite Write-Ahead Logging (WAL) storage:
+\begin{enumerate}[leftmargin=1.5em]
+    \item \textbf{PaySim Mobile Money Schema Compatibility:} The ingestion adapter (\texttt{dataset\_adapter.py}) parses standard PaySim CSV logs~\cite{ref13} containing \texttt{step}, \texttt{type} (\texttt{CASH-IN}, \texttt{CASH-OUT}, \texttt{DEBIT}, \texttt{PAYMENT}, \texttt{TRANSFER}), \texttt{amount}, \texttt{nameOrig}, \texttt{oldbalanceOrg}, \texttt{newbalanceOrig}, \texttt{nameDest}, \texttt{oldbalanceDest}, \texttt{newbalanceDest}, \texttt{isFraud}, and \texttt{isFlaggedFraud}. Any raw Kaggle PaySim CSV can be uploaded directly through the supervisory UI or dropped into the \texttt{data/} directory.
+    \item \textbf{Bangladesh MFS Calibration:} Because live production customer logs from Bangladeshi MFS operators are confidential under Bangladesh Bank payment privacy rules~\cite{ref3}, the built-in 10,000-row dataset (\texttt{bd\_mfs\_paysim\_sample.csv}) calibrates PaySim records using Bangladesh Bank MFS transaction ratios (\texttt{CASH-IN} 28\%, \texttt{CASH-OUT} 26\%, \texttt{PAYMENT} 22\%, \texttt{TRANSFER} 21\%, \texttt{DEBIT} 3\%), MD5-hashed operator shares (\texttt{bKash} 56\%, \texttt{Nagad} 30\%, \texttt{Rocket} 14\%), USSD/App channels, BDT ticket distributions, and 3.5\% injected high-value/fraud test vectors, alongside an optional live USD/BDT reference rate feed (\texttt{open.er-api.com}).
+    \item \textbf{Smart Contract \& Persistent World-State Execution:} An asynchronous FastAPI replay producer streams CSV rows chronologically at configurable arrival rates (50--1,800 TPS) into \texttt{GovLedgerConsortium}. Every transaction undergoes live ECDSA P-256 verification, wallet solvency checking, cumulative daily limit validation ($L_{max} = \text{BDT } 50{,}000$), and endorsement verification before batching into binary Merkle-sealed blocks signed by \texttt{BangladeshBankMSP.peer}. Table~\ref{tab:prototype_modules} summarizes the implemented runtime modules.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Implemented GovLedger-MFS Real-Time Prototype Modules}
+\vspace{4pt}
+\small
+\begin{tabularx}{\textwidth}{@{}p{4.3cm}X@{}}
+\toprule
+\textbf{Module File} & \textbf{Core Responsibilities} \\
+\midrule
+\texttt{app/crypto\_engine.py} & NIST P-256 ECDSA key generation/signing, SHA-256 hashing, binary Merkle tree builder, and $O(\log_2 n)$ \texttt{verify\_merkle\_proof()}. \\
+\texttt{app/dataset\_adapter.py} & PaySim CSV validator/streamer, Bangladesh-calibrated sample dataset generator, and live USD/BDT FX reference loader. \\
+\texttt{app/consortium\_ledger.py} & Thread-safe SQLite WAL World-State, smart contract enforcement ($L_{max} = 50{,}000$ BDT), multi-peer policy check, and Bangladesh Bank block sealing. \\
+\texttt{app/server.py} & FastAPI REST + \texttt{/ws/live} WebSocket telemetry server, dataset upload handler, manual USSD/App submitter, and benchmark runner. \\
+\texttt{static/index.html} & Live Bangladesh Bank Supervisory Dashboard, TPS plotter, operator share bars, block explorer, and Merkle tamper verification UI. \\
+\bottomrule
+\end{tabularx}
+\label{tab:prototype_modules}
+\end{table}
+
+\section{Evaluation Matrix}
+The last part of the methodology is the assessment of the cryptographic and streaming prototype across three main parameter sets: (1) Cryptographic Latency Metrics (average ECDSA signing/verification time, 95th percentile P95 latency, and the block sealing time), (2) Real-Time Dataset Streaming \& Enforcement Metrics (sustained SQLite-persisted throughput TPS, end-to-end commit latency, and real-time AML daily-limit/insolvency rejections across PaySim batches), and (3) System Scalability \& Security Metrics (effective throughput vs. literature baselines~\cite{ref1,ref9} and STRIDE threat mitigation).
